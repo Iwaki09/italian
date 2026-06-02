@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabolario Italiano Top 1000</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --pos-bg: #f8fafc;
+            --pos-text: #64748b;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.4;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Controls Section */
+        .toolbar {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            background: rgba(241, 245, 249, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 8px 0;
+        }
+
+        input[id="search"] {
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+        }
+
+        .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .page-jump span { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
+
+        input[id="page-input"] {
+            width: 50px;
+            border: none;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent);
+            outline: none;
+        }
+
+        /* List Layout */
+        .list-header {
+            display: grid;
+            grid-template-columns: 200px 120px 1fr;
+            padding: 0 20px 8px 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .word-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .word-card {
+            background: var(--bg-card);
+            padding: 10px 20px;
+            display: grid;
+            grid-template-columns: 200px 120px 1fr;
+            align-items: center;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.1s ease;
+        }
+
+        .word-card:hover {
+            border-color: var(--border);
+            background: #fdfdfd;
+            transform: scale(1.002);
+            z-index: 10;
+        }
+
+        .italian {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .pos {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--pos-text);
+            background: var(--pos-bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            width: fit-content;
+        }
+
+        .english {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            padding-left: 16px;
+            border-left: 1px solid var(--border);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Pagination Footer */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .page-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .page-btn:not(:disabled):hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 650px) {
+            .list-header { display: none; }
+            .word-card {
+                grid-template-columns: 1fr;
+                gap: 4px;
+                padding: 12px 16px;
+            }
+            .english {
+                border-left: none;
+                padding-left: 0;
+                padding-top: 4px;
+                white-space: normal;
+            }
+            .toolbar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Vocabolario 1000</h1>
+        <p class="subtitle">Lista ottimizzata per lo studio quotidiano</p>
+    </header>
+
+    <div class="toolbar">
+        <input type="text" id="search" placeholder="Cerca parola o significato...">
+        <div class="page-jump">
+            <span>Vai a:</span>
+            <input type="number" id="page-input" min="1" value="1">
+            <span id="total-pages-label">/ 20</span>
+        </div>
+    </div>
+
+    <div class="list-header">
+        <span>Italiano</span>
+        <span>Grammatica</span>
+        <span>Traduzione</span>
+    </div>
+
+    <div id="word-list" class="word-grid"></div>
+
+    <div class="pagination">
+        <button class="page-btn" id="prev-page" disabled>Prec.</button>
+        <span class="page-info" id="page-info">1 / 20</span>
+        <button class="page-btn" id="next-page">Succ.</button>
+    </div>
+</div>
+
+<script>
+    const rawWords = [
+  { "it": "il", "pos": "article", "en": "the" },
+  { "it": "essere", "pos": "verb", "en": "to be" },
+  { "it": "di", "pos": "preposition", "en": "of" },
+  { "it": "uno", "pos": "article", "en": "a" },
+  { "it": "e", "pos": "conjunction", "en": "and" },
+  { "it": "in", "pos": "preposition", "en": "in" },
+  { "it": "a", "pos": "preposition", "en": "a, at, in, to, by, on" },
+  { "it": "avere", "pos": "verb", "en": "to have" },
+  { "it": "per", "pos": "preposition", "en": "for" },
+  { "it": "non", "pos": "adverb", "en": "not" },
+  { "it": "si", "pos": "pronoun", "en": "itself, herself, himself" },
+  { "it": "ma", "pos": "conjunction", "en": "but" },
+  { "it": "da", "pos": "preposition", "en": "from" },
+  { "it": "con", "pos": "preposition", "en": "with" },
+  { "it": "lo", "pos": "pronoun", "en": "him, it" },
+  { "it": "anche", "pos": "adverb", "en": "also" },
+  { "it": "questo", "pos": "determiner", "en": "this" },
+  { "it": "tutto", "pos": "pronoun", "en": "everything" },
+  { "it": "fare", "pos": "verb", "en": "to do" },
+  { "it": "che", "pos": "pronoun", "en": "that, who, which" },
+  { "it": "ci", "pos": "pronoun", "en": "us, it" },
+  { "it": "come", "pos": "preposition", "en": "as, like" },
+  { "it": "più", "pos": "adverb", "en": "more" },
+  { "it": "due", "pos": "numeral", "en": "two" },
+  { "it": "ora", "pos": "adverb", "en": "now" },
+  { "it": "solo", "pos": "adverb", "en": "only, alone" },
+  { "it": "ancora", "pos": "adverb", "en": "still" },
+  { "it": "suo", "pos": "determiner", "en": "his" },
+  { "it": "poi", "pos": "adverb", "en": "then" },
+  { "it": "cosa", "pos": "pronoun", "en": "what" },
+  { "it": "molto", "pos": "adverb", "en": "very much" },
+  { "it": "nuovo", "pos": "adjective", "en": "new" },
+  { "it": "altro", "pos": "adjective", "en": "another" },
+  { "it": "su", "pos": "preposition", "en": "on" },
+  { "it": "potere", "pos": "verb", "en": "can, be able to" },
+  { "it": "primo", "pos": "adjective", "en": "first" },
+  { "it": "oggi", "pos": "adverb", "en": "today" },
+  { "it": "così", "pos": "adverb", "en": "so, like this" },
+  { "it": "andare", "pos": "verb", "en": "to go" },
+  { "it": "dovere", "pos": "verb", "en": "to have to, must" },
+  { "it": "mi", "pos": "pronoun", "en": "me" },
+  { "it": "anno", "pos": "noun", "en": "year" },
+  { "it": "venire", "pos": "verb", "en": "to come" },
+  { "it": "grande", "pos": "adjective", "en": "big" },
+  { "it": "tempo", "pos": "noun", "en": "time" },
+  { "it": "dire", "pos": "verb", "en": "to say" },
+  { "it": "arrivare", "pos": "verb", "en": "to arrive" },
+  { "it": "senza", "pos": "preposition", "en": "without" },
+  { "it": "nessuno", "pos": "determiner", "en": "nobody, anybody" },
+  { "it": "lavoro", "pos": "noun", "en": "work" },
+  { "it": "tra", "pos": "preposition", "en": "between" },
+  { "it": "o", "pos": "conjunction", "en": "or" },
+  { "it": "sempre", "pos": "adverb", "en": "always" },
+  { "it": "giorno", "pos": "noun", "en": "day" },
+  { "it": "problema", "pos": "noun", "en": "problem" },
+  { "it": "volere", "pos": "verb", "en": "to want" },
+  { "it": "poco", "pos": "adverb", "en": "little" },
+  { "it": "dopo", "pos": "preposition", "en": "after" },
+  { "it": "italiano", "pos": "adjective", "en": "Italian" },
+  { "it": "perché", "pos": "conjunction", "en": "why" },
+  { "it": "bene", "pos": "adverb", "en": "well" },
+  { "it": "stare", "pos": "verb", "en": "to stay" },
+  { "it": "contro", "pos": "preposition", "en": "against" },
+  { "it": "già", "pos": "adverb", "en": "already" },
+  { "it": "invece", "pos": "adverb", "en": "instead" },
+  { "it": "qui", "pos": "adverb", "en": "here" },
+  { "it": "quindi", "pos": "adverb", "en": "so" },
+  { "it": "parlare", "pos": "verb", "en": "to speak" },
+  { "it": "tre", "pos": "numeral", "en": "three" },
+  { "it": "parte", "pos": "noun", "en": "part" },
+  { "it": "euro", "pos": "noun", "en": "euro" },
+  { "it": "casa", "pos": "noun", "en": "house, home" },
+  { "it": "quello", "pos": "pronoun", "en": "that" },
+  { "it": "punto", "pos": "noun", "en": "point" },
+  { "it": "presidente", "pos": "noun", "en": "president" },
+  { "it": "governo", "pos": "noun", "en": "government" },
+  { "it": "tornare", "pos": "verb", "en": "to return" },
+  { "it": "via", "pos": "noun", "en": "street" },
+  { "it": "restare", "pos": "verb", "en": "to remain" },
+  { "it": "sembrare", "pos": "verb", "en": "to seem" },
+  { "it": "secondo", "pos": "adjective", "en": "second" },
+  { "it": "squadra", "pos": "noun", "en": "team" },
+  { "it": "caso", "pos": "noun", "en": "coincidence, instance" },
+  { "it": "vedere", "pos": "verb", "en": "to see" },
+  { "it": "stesso", "pos": "adjective", "en": "same" },
+  { "it": "quale", "pos": "pronoun", "en": "which" },
+  { "it": "tanto", "pos": "determiner", "en": "so much" },
+  { "it": "risultato", "pos": "noun", "en": "result" },
+  { "it": "mai", "pos": "adverb", "en": "never" },
+  { "it": "insomma", "pos": "adverb", "en": "in short" },
+  { "it": "però", "pos": "adverb", "en": "but" },
+  { "it": "niente", "pos": "pronoun", "en": "nothing" },
+  { "it": "mercato", "pos": "noun", "en": "market" },
+  { "it": "comunque", "pos": "adverb", "en": "anyhow, anyway" },
+  { "it": "continuare", "pos": "verb", "en": "to continue" },
+  { "it": "situazione", "pos": "noun", "en": "situation" },
+  { "it": "dunque", "pos": "adverb", "en": "so, therefore" },
+  { "it": "nostro", "pos": "determiner", "en": "our" },
+  { "it": "finire", "pos": "verb", "en": "to finish" },
+  { "it": "diverso", "pos": "adjective", "en": "different" },
+  { "it": "loro", "pos": "determiner", "en": "their" },
+  { "it": "vero", "pos": "adjective", "en": "true" },
+  { "it": "parola", "pos": "noun", "en": "word" },
+  { "it": "fine", "pos": "noun", "en": "end" },
+  { "it": "momento", "pos": "noun", "en": "moment" },
+  { "it": "rimanere", "pos": "verb", "en": "to stay" },
+  { "it": "forse", "pos": "adverb", "en": "perhaps" },
+  { "it": "proprio", "pos": "adverb", "en": "exactly, precisely" },
+  { "it": "buono", "pos": "adjective", "en": "good" },
+  { "it": "storia", "pos": "noun", "en": "history" },
+  { "it": "cambiare", "pos": "verb", "en": "to exchange" },
+  { "it": "partita", "pos": "noun", "en": "match" },
+  { "it": "calcio", "pos": "noun", "en": "soccer, kick, calcium" },
+  { "it": "mio", "pos": "determiner", "en": "my" },
+  { "it": "riferire", "pos": "verb", "en": "to report, to tell" },
+  { "it": "chi", "pos": "pronoun", "en": "who" },
+  { "it": "adesso", "pos": "adverb", "en": "now" },
+  { "it": "uomo", "pos": "noun", "en": "man" },
+  { "it": "notizia", "pos": "noun", "en": "news" },
+  { "it": "persona", "pos": "noun", "en": "person" },
+  { "it": "annunciare", "pos": "verb", "en": "to announce" },
+  { "it": "troppo", "pos": "adverb", "en": "too much" },
+  { "it": "prossimo", "pos": "adjective", "en": "next" },
+  { "it": "io", "pos": "pronoun", "en": "I" },
+  { "it": "donna", "pos": "noun", "en": "woman" },
+  { "it": "dare", "pos": "verb", "en": "to give" },
+  { "it": "prevedere", "pos": "verb", "en": "to foresee" },
+  { "it": "città", "pos": "noun", "en": "city" },
+  { "it": "mondo", "pos": "noun", "en": "world" },
+  { "it": "posto", "pos": "noun", "en": "place" },
+  { "it": "futuro", "pos": "noun", "en": "the future" },
+  { "it": "vita", "pos": "noun", "en": "life" },
+  { "it": "giovane", "pos": "noun", "en": "young person" },
+  { "it": "trovare", "pos": "verb", "en": "to find" },
+  { "it": "vincere", "pos": "verb", "en": "to win" },
+  { "it": "bello", "pos": "adjective", "en": "nice" },
+  { "it": "davvero", "pos": "adverb", "en": "really" },
+  { "it": "ecco", "pos": "adverb", "en": "here, there" },
+  { "it": "perdere", "pos": "verb", "en": "to lose" },
+  { "it": "chiedere", "pos": "verb", "en": "to ask" },
+  { "it": "pubblico", "pos": "noun", "en": "public" },
+  { "it": "strada", "pos": "noun", "en": "street" },
+  { "it": "polizia", "pos": "noun", "en": "police" },
+  { "it": "domani", "pos": "adverb", "en": "tomorrow" },
+  { "it": "campo", "pos": "noun", "en": "field" },
+  { "it": "ultimo", "pos": "adjective", "en": "last" },
+  { "it": "gruppo", "pos": "noun", "en": "group" },
+  { "it": "milione", "pos": "numeral", "en": "million" },
+  { "it": "chiudere", "pos": "verb", "en": "to close" },
+  { "it": "pensare", "pos": "verb", "en": "to think" },
+  { "it": "qualche", "pos": "determiner", "en": "some, a few, any" },
+  { "it": "allora", "pos": "adverb", "en": "so" },
+  { "it": "gara", "pos": "noun", "en": "competition" },
+  { "it": "finale", "pos": "adjective", "en": "final" },
+  { "it": "politico", "pos": "adjective", "en": "political" },
+  { "it": "consiglio", "pos": "noun", "en": "advice" },
+  { "it": "centro", "pos": "noun", "en": "center" },
+  { "it": "diventare", "pos": "verb", "en": "to become" },
+  { "it": "se", "pos": "conjunction", "en": "if" },
+  { "it": "ogni", "pos": "determiner", "en": "every" },
+  { "it": "quanto", "pos": "adverb", "en": "how much, how many" },
+  { "it": "mese", "pos": "noun", "en": "month" },
+  { "it": "ieri", "pos": "adverb", "en": "yesterday" },
+  { "it": "intanto", "pos": "adverb", "en": "in the meantime" },
+  { "it": "trattare", "pos": "verb", "en": "to deal with" },
+  { "it": "gol", "pos": "noun", "en": "goal" },
+  { "it": "noi", "pos": "pronoun", "en": "we" },
+  { "it": "società", "pos": "noun", "en": "society" },
+  { "it": "passare", "pos": "verb", "en": "to pass" },
+  { "it": "sotto", "pos": "preposition", "en": "under" },
+  { "it": "questione", "pos": "noun", "en": "question" },
+  { "it": "giornata", "pos": "noun", "en": "day" },
+  { "it": "ministro", "pos": "noun", "en": "minister" },
+  { "it": "quattro", "pos": "numeral", "en": "four" },
+  { "it": "prendere", "pos": "verb", "en": "to take" },
+  { "it": "volta", "pos": "noun", "en": "time" },
+  { "it": "carabiniere", "pos": "noun", "en": "carabiniere" },
+  { "it": "gioco", "pos": "noun", "en": "game" },
+  { "it": "prima", "pos": "adverb", "en": "before" },
+  { "it": "cominciare", "pos": "verb", "en": "to start" },
+  { "it": "soprattutto", "pos": "adverb", "en": "especially, above all" },
+  { "it": "famiglia", "pos": "noun", "en": "family" },
+  { "it": "progetto", "pos": "noun", "en": "project" },
+  { "it": "no", "pos": "adverb", "en": "no" },
+  { "it": "numero", "pos": "noun", "en": "number" },
+  { "it": "settimana", "pos": "noun", "en": "week" },
+  { "it": "risposta", "pos": "noun", "en": "reply" },
+  { "it": "meglio", "pos": "adverb", "en": "better" },
+  { "it": "scuola", "pos": "noun", "en": "school" },
+  { "it": "lui", "pos": "pronoun", "en": "he" },
+  { "it": "importante", "pos": "adjective", "en": "important" },
+  { "it": "subito", "pos": "adverb", "en": "immediately" },
+  { "it": "prezzo", "pos": "noun", "en": "price" },
+  { "it": "difficile", "pos": "adjective", "en": "hard" },
+  { "it": "nulla", "pos": "pronoun", "en": "nothing" },
+  { "it": "paese", "pos": "noun", "en": "country" },
+  { "it": "comune", "pos": "noun", "en": "city hall, town hall" },
+  { "it": "programma", "pos": "noun", "en": "program" },
+  { "it": "quasi", "pos": "adverb", "en": "almost" },
+  { "it": "sapere", "pos": "verb", "en": "to know" },
+  { "it": "bisognare", "pos": "verb", "en": "it is necessary to" },
+  { "it": "servizio", "pos": "noun", "en": "service" },
+  { "it": "dove", "pos": "adverb", "en": "where" },
+  { "it": "titolo", "pos": "noun", "en": "title" },
+  { "it": "nome", "pos": "noun", "en": "name" },
+  { "it": "giocatore", "pos": "noun", "en": "player" },
+  { "it": "stato", "pos": "noun", "en": "state" },
+  { "it": "colpo", "pos": "noun", "en": "blow" },
+  { "it": "sindaco", "pos": "noun", "en": "mayor" },
+  { "it": "almeno", "pos": "adverb", "en": "at least" },
+  { "it": "mancare", "pos": "verb", "en": "to be missing" },
+  { "it": "nazionale", "pos": "adjective", "en": "national" },
+  { "it": "vittima", "pos": "noun", "en": "victim" },
+  { "it": "certo", "pos": "adverb", "en": "of course" },
+  { "it": "europeo", "pos": "adjective", "en": "European" },
+  { "it": "vittoria", "pos": "noun", "en": "victory" },
+  { "it": "sicurezza", "pos": "noun", "en": "safety" },
+  { "it": "fatto", "pos": "noun", "en": "fact" },
+  { "it": "iniziare", "pos": "verb", "en": "to begin, to start" },
+  { "it": "alcuno", "pos": "determiner", "en": "not any, no" },
+  { "it": "dato", "pos": "noun", "en": "figure, data" },
+  { "it": "crisi", "pos": "noun", "en": "crisis" },
+  { "it": "avvenire", "pos": "verb", "en": "to happen, future" },
+  { "it": "positivo", "pos": "adjective", "en": "positive" },
+  { "it": "bastare", "pos": "verb", "en": "to suffice, to be enough" },
+  { "it": "ragazzo", "pos": "noun", "en": "boy" },
+  { "it": "sito", "pos": "noun", "en": "site" },
+  { "it": "rischio", "pos": "noun", "en": "risk" },
+  { "it": "giocare", "pos": "verb", "en": "to play" },
+  { "it": "stagione", "pos": "noun", "en": "season" },
+  { "it": "verso", "pos": "preposition", "en": "toward" },
+  { "it": "lungo", "pos": "adjective", "en": "long" },
+  { "it": "scelta", "pos": "noun", "en": "choice" },
+  { "it": "guerra", "pos": "noun", "en": "war" },
+  { "it": "confermare", "pos": "verb", "en": "to confirm" },
+  { "it": "condizione", "pos": "noun", "en": "condition" },
+  { "it": "resto", "pos": "noun", "en": "rest" },
+  { "it": "rete", "pos": "noun", "en": "net" },
+  { "it": "morire", "pos": "verb", "en": "to die" },
+  { "it": "terzo", "pos": "adjective", "en": "third" },
+  { "it": "sì", "pos": "adverb", "en": "yes" },
+  { "it": "piazza", "pos": "noun", "en": "square, plaza" },
+  { "it": "piccolo", "pos": "adjective", "en": "small" },
+  { "it": "aperto", "pos": "adjective", "en": "open" },
+  { "it": "decisione", "pos": "noun", "en": "decision" },
+  { "it": "incontro", "pos": "noun", "en": "meeting" },
+  { "it": "corso", "pos": "noun", "en": "course" },
+  { "it": "musica", "pos": "noun", "en": "music" },
+  { "it": "indagine", "pos": "noun", "en": "investigation" },
+  { "it": "nota", "pos": "noun", "en": "note" },
+  { "it": "notte", "pos": "noun", "en": "night" },
+  { "it": "ferito", "pos": "adjective", "en": "wounded" },
+  { "it": "polemica", "pos": "noun", "en": "controversy" },
+  { "it": "politica", "pos": "noun", "en": "politics" },
+  { "it": "sentire", "pos": "verb", "en": "to feel" },
+  { "it": "voto", "pos": "noun", "en": "vote, mark" },
+  { "it": "accordo", "pos": "noun", "en": "agreement" },
+  { "it": "chiaro", "pos": "adjective", "en": "clear, light" },
+  { "it": "noto", "pos": "adjective", "en": "well-known" },
+  { "it": "aspettare", "pos": "verb", "en": "to wait" },
+  { "it": "tecnico", "pos": "adjective", "en": "technical" },
+  { "it": "decidere", "pos": "verb", "en": "to decide" },
+  { "it": "pronto", "pos": "adjective", "en": "ready" },
+  { "it": "infine", "pos": "adverb", "en": "in the end" },
+  { "it": "bambino", "pos": "noun", "en": "baby" },
+  { "it": "legge", "pos": "noun", "en": "law" },
+  { "it": "ormai", "pos": "adverb", "en": "at this point" },
+  { "it": "lasciare", "pos": "verb", "en": "to leave" },
+  { "it": "ripresa", "pos": "noun", "en": "recovery, shooting" },
+  { "it": "forza", "pos": "noun", "en": "force" },
+  { "it": "piano", "pos": "noun", "en": "plan" },
+  { "it": "banca", "pos": "noun", "en": "bank" },
+  { "it": "cinque", "pos": "numeral", "en": "five" },
+  { "it": "circa", "pos": "adverb", "en": "approximately" },
+  { "it": "sperare", "pos": "verb", "en": "to hope" },
+  { "it": "partire", "pos": "verb", "en": "to leave" },
+  { "it": "nascere", "pos": "verb", "en": "to be born" },
+  { "it": "aprire", "pos": "verb", "en": "to open" },
+  { "it": "paura", "pos": "noun", "en": "fear" },
+  { "it": "fuori", "pos": "adverb", "en": "out" },
+  { "it": "regione", "pos": "noun", "en": "region" },
+  { "it": "miliardo", "pos": "numeral", "en": "billion" },
+  { "it": "attendere", "pos": "verb", "en": "to wait for" },
+  { "it": "partito", "pos": "noun", "en": "party" },
+  { "it": "incidente", "pos": "noun", "en": "incident, accident" },
+  { "it": "sei", "pos": "numeral", "en": "six" },
+  { "it": "avanti", "pos": "adverb", "en": "forward" },
+  { "it": "prova", "pos": "noun", "en": "trial" },
+  { "it": "chiamare", "pos": "verb", "en": "to call" },
+  { "it": "tifoso", "pos": "noun", "en": "fan" },
+  { "it": "lei", "pos": "pronoun", "en": "she" },
+  { "it": "figlio", "pos": "noun", "en": "son" },
+  { "it": "campionato", "pos": "noun", "en": "championship" },
+  { "it": "allenatore", "pos": "noun", "en": "trainer" },
+  { "it": "festa", "pos": "noun", "en": "party" },
+  { "it": "serata", "pos": "noun", "en": "evening" },
+  { "it": "forte", "pos": "adjective", "en": "strong" },
+  { "it": "presentare", "pos": "verb", "en": "to present" },
+  { "it": "meno", "pos": "adverb", "en": "less" },
+  { "it": "migliore", "pos": "adjective", "en": "better" },
+  { "it": "mano", "pos": "noun", "en": "hand" },
+  { "it": "novità", "pos": "noun", "en": "news" },
+  { "it": "locale", "pos": "adjective", "en": "local" },
+  { "it": "esistere", "pos": "verb", "en": "to exist" },
+  { "it": "operazione", "pos": "noun", "en": "operation" },
+  { "it": "servire", "pos": "verb", "en": "to serve" },
+  { "it": "lavorare", "pos": "verb", "en": "to work" },
+  { "it": "attacco", "pos": "noun", "en": "attack" },
+  { "it": "possibile", "pos": "adjective", "en": "possible" },
+  { "it": "mezzo", "pos": "noun", "en": "half" },
+  { "it": "piacere", "pos": "verb", "en": "to like" },
+  { "it": "libero", "pos": "adjective", "en": "free" },
+  { "it": "informazione", "pos": "noun", "en": "information" },
+  { "it": "sfida", "pos": "noun", "en": "challenge" },
+  { "it": "dubbio", "pos": "noun", "en": "doubt" },
+  { "it": "processo", "pos": "noun", "en": "process" },
+  { "it": "morto", "pos": "adjective", "en": "deceased" },
+  { "it": "rendere", "pos": "verb", "en": "to give back" },
+  { "it": "minuto", "pos": "noun", "en": "minute" },
+  { "it": "obiettivo", "pos": "noun", "en": "objective" },
+  { "it": "esempio", "pos": "noun", "en": "example" },
+  { "it": "calo", "pos": "noun", "en": "decrease, drop" },
+  { "it": "motivo", "pos": "noun", "en": "reason" },
+  { "it": "male", "pos": "adverb", "en": "badly" },
+  { "it": "li", "pos": "pronoun", "en": "them" },
+  { "it": "rapporto", "pos": "noun", "en": "report" },
+  { "it": "difesa", "pos": "noun", "en": "defence" },
+  { "it": "protesta", "pos": "noun", "en": "protest" },
+  { "it": "spettacolo", "pos": "noun", "en": "show" },
+  { "it": "danno", "pos": "noun", "en": "damage" },
+  { "it": "auto", "pos": "noun", "en": "car" },
+  { "it": "posizione", "pos": "noun", "en": "position" },
+  { "it": "film", "pos": "noun", "en": "movie" },
+  { "it": "mettere", "pos": "verb", "en": "to put" },
+  { "it": "fonte", "pos": "noun", "en": "source" },
+  { "it": "oltre", "pos": "preposition", "en": "beyond" },
+  { "it": "ovviamente", "pos": "adverb", "en": "obviously" },
+  { "it": "provincia", "pos": "noun", "en": "province" },
+  { "it": "domanda", "pos": "noun", "en": "question" },
+  { "it": "intervento", "pos": "noun", "en": "intervention" },
+  { "it": "conto", "pos": "noun", "en": "bill" },
+  { "it": "quando", "pos": "adverb", "en": "when" },
+  { "it": "causa", "pos": "noun", "en": "cause" },
+  { "it": "testa", "pos": "noun", "en": "head" },
+  { "it": "controllo", "pos": "noun", "en": "check" },
+  { "it": "ragione", "pos": "noun", "en": "reason" },
+  { "it": "entrare", "pos": "verb", "en": "to enter" },
+  { "it": "vicenda", "pos": "noun", "en": "event" },
+  { "it": "ufficiale", "pos": "adjective", "en": "official" },
+  { "it": "ricerca", "pos": "noun", "en": "search, research" },
+  { "it": "giusto", "pos": "adjective", "en": "right" },
+  { "it": "cittadino", "pos": "noun", "en": "citizen" },
+  { "it": "sinistra", "pos": "noun", "en": "left" },
+  { "it": "vi", "pos": "pronoun", "en": "you" },
+  { "it": "conoscere", "pos": "verb", "en": "to know" },
+  { "it": "grave", "pos": "adjective", "en": "serious" },
+  { "it": "bilancio", "pos": "noun", "en": "balance" },
+  { "it": "anzi", "pos": "adverb", "en": "actually, rather" },
+  { "it": "fino", "pos": "preposition", "en": "until" },
+  { "it": "unico", "pos": "adjective", "en": "unique" },
+  { "it": "gente", "pos": "noun", "en": "people" },
+  { "it": "cercare", "pos": "verb", "en": "to look for, to seek" },
+  { "it": "appuntamento", "pos": "noun", "en": "appointment" },
+  { "it": "alto", "pos": "adjective", "en": "tall" },
+  { "it": "portare", "pos": "verb", "en": "to bring" },
+  { "it": "contratto", "pos": "noun", "en": "contract" },
+  { "it": "ritorno", "pos": "noun", "en": "return" },
+  { "it": "credere", "pos": "verb", "en": "to believe" },
+  { "it": "azione", "pos": "noun", "en": "action" },
+  { "it": "fuoco", "pos": "noun", "en": "fire" },
+  { "it": "sindacato", "pos": "noun", "en": "trade union" },
+  { "it": "fondo", "pos": "noun", "en": "bottom" },
+  { "it": "particolare", "pos": "adjective", "en": "particular" },
+  { "it": "maggiore", "pos": "adjective", "en": "greater" },
+  { "it": "costo", "pos": "noun", "en": "cost" },
+  { "it": "carcere", "pos": "noun", "en": "prison" },
+  { "it": "passo", "pos": "noun", "en": "step" },
+  { "it": "soluzione", "pos": "noun", "en": "solution" },
+  { "it": "attesa", "pos": "noun", "en": "wait" },
+  { "it": "pieno", "pos": "adjective", "en": "full" },
+  { "it": "allarme", "pos": "noun", "en": "alarm" },
+  { "it": "semplice", "pos": "adjective", "en": "simple" },
+  { "it": "riuscire", "pos": "verb", "en": "to be able to" },
+  { "it": "principale", "pos": "adjective", "en": "principal" },
+  { "it": "reazione", "pos": "noun", "en": "reaction" },
+  { "it": "linea", "pos": "noun", "en": "line" },
+  { "it": "fiducia", "pos": "noun", "en": "trust" },
+  { "it": "sogno", "pos": "noun", "en": "dream" },
+  { "it": "massimo", "pos": "adjective", "en": "maximum" },
+  { "it": "affermare", "pos": "verb", "en": "to assert" },
+  { "it": "pomeriggio", "pos": "noun", "en": "afternoon" },
+  { "it": "idea", "pos": "noun", "en": "idea" },
+  { "it": "zona", "pos": "noun", "en": "area" },
+  { "it": "ministero", "pos": "noun", "en": "ministry" },
+  { "it": "amico", "pos": "noun", "en": "friend" },
+  { "it": "crescita", "pos": "noun", "en": "growth" },
+  { "it": "scrivere", "pos": "verb", "en": "to write" },
+  { "it": "scontro", "pos": "noun", "en": "clash, crash" },
+  { "it": "soldi", "pos": "noun", "en": "money" },
+  { "it": "giudizio", "pos": "noun", "en": "judgment" },
+  { "it": "settore", "pos": "noun", "en": "sector" },
+  { "it": "dollaro", "pos": "noun", "en": "dollar" },
+  { "it": "sorpresa", "pos": "noun", "en": "surprise" },
+  { "it": "diritto", "pos": "noun", "en": "the right side" },
+  { "it": "episodio", "pos": "noun", "en": "episode" },
+  { "it": "fermare", "pos": "verb", "en": "to stop" },
+  { "it": "duro", "pos": "adjective", "en": "hard" },
+  { "it": "sistema", "pos": "noun", "en": "system" },
+  { "it": "ripresentare", "pos": "verb", "en": "to re-present" },
+  { "it": "riportare", "pos": "verb", "en": "report, bring back" },
+  { "it": "quarto", "pos": "adjective", "en": "fourth" },
+  { "it": "inoltre", "pos": "adverb", "en": "furthermore" },
+  { "it": "azzurro", "pos": "adjective", "en": "light blue" },
+  { "it": "rispondere", "pos": "verb", "en": "to answer" },
+  { "it": "la", "pos": "pronoun", "en": "her, it" },
+  { "it": "inizio", "pos": "noun", "en": "start" },
+  { "it": "stampa", "pos": "noun", "en": "press" },
+  { "it": "rosso", "pos": "adjective", "en": "red" },
+  { "it": "entro", "pos": "preposition", "en": "by, within" },
+  { "it": "morte", "pos": "noun", "en": "death" },
+  { "it": "proposta", "pos": "noun", "en": "proposal" },
+  { "it": "maggioranza", "pos": "noun", "en": "majority" },
+  { "it": "ospedale", "pos": "noun", "en": "hospital" },
+  { "it": "discorso", "pos": "noun", "en": "speech" },
+  { "it": "realtà", "pos": "noun", "en": "reality" },
+  { "it": "vendita", "pos": "noun", "en": "sale" },
+  { "it": "scena", "pos": "noun", "en": "scene" },
+  { "it": "rialzo", "pos": "noun", "en": "rise" },
+  { "it": "arbitro", "pos": "noun", "en": "referee" },
+  { "it": "seguire", "pos": "verb", "en": "to follow" },
+  { "it": "valore", "pos": "noun", "en": "value" },
+  { "it": "commissione", "pos": "noun", "en": "commission" },
+  { "it": "uscire", "pos": "verb", "en": "to go out" },
+  { "it": "grazie", "pos": "noun", "en": "thank you" },
+  { "it": "infatti", "pos": "adverb", "en": "indeed" },
+  { "it": "modo", "pos": "noun", "en": "way" },
+  { "it": "crescere", "pos": "verb", "en": "to grow" },
+  { "it": "accadere", "pos": "verb", "en": "to happen" },
+  { "it": "scattare", "pos": "verb", "en": "shoot, take a picture" },
+  { "it": "amore", "pos": "noun", "en": "love" },
+  { "it": "commento", "pos": "noun", "en": "comment" },
+  { "it": "indagare", "pos": "verb", "en": "to investigate" },
+  { "it": "arrivo", "pos": "noun", "en": "arrival" },
+  { "it": "panchina", "pos": "noun", "en": "bench" },
+  { "it": "vicino", "pos": "adjective", "en": "near" },
+  { "it": "medico", "pos": "noun", "en": "doctor" },
+  { "it": "economico", "pos": "adjective", "en": "economic" },
+  { "it": "senso", "pos": "noun", "en": "sense" },
+  { "it": "manifestazione", "pos": "noun", "en": "expression, demonstration" },
+  { "it": "immagine", "pos": "noun", "en": "image" },
+  { "it": "serie", "pos": "noun", "en": "series" },
+  { "it": "pure", "pos": "adverb", "en": "also" },
+  { "it": "confronto", "pos": "noun", "en": "comparison" },
+  { "it": "scegliere", "pos": "verb", "en": "to choose" },
+  { "it": "fronte", "pos": "noun", "en": "forehead" },
+  { "it": "segno", "pos": "noun", "en": "sign" },
+  { "it": "fra", "pos": "preposition", "en": "between" },
+  { "it": "chiusura", "pos": "noun", "en": "closure" },
+  { "it": "interno", "pos": "adjective", "en": "inside, interior" },
+  { "it": "corsa", "pos": "noun", "en": "race" },
+  { "it": "americano", "pos": "adjective", "en": "American" },
+  { "it": "arresto", "pos": "noun", "en": "arrest" },
+  { "it": "classifica", "pos": "noun", "en": "rank, chart" },
+  { "it": "registrare", "pos": "verb", "en": "to record, to register" },
+  { "it": "arrestare", "pos": "verb", "en": "to stop" },
+  { "it": "comunicare", "pos": "verb", "en": "to communicate" },
+  { "it": "fase", "pos": "noun", "en": "phase" },
+  { "it": "cambio", "pos": "noun", "en": "exchange" },
+  { "it": "richiesta", "pos": "noun", "en": "request" },
+  { "it": "chiesa", "pos": "noun", "en": "church" },
+  { "it": "generale", "pos": "adjective", "en": "general" },
+  { "it": "facile", "pos": "adjective", "en": "easy" },
+  { "it": "intervenire", "pos": "verb", "en": "to intervene" },
+  { "it": "riguardare", "pos": "verb", "en": "review, take care of yourself" },
+  { "it": "occhio", "pos": "noun", "en": "eye" },
+  { "it": "regola", "pos": "noun", "en": "rule" },
+  { "it": "formazione", "pos": "noun", "en": "education, development" },
+  { "it": "elettorale", "pos": "adjective", "en": "electoral" },
+  { "it": "presto", "pos": "adverb", "en": "soon" },
+  { "it": "ruolo", "pos": "noun", "en": "role" },
+  { "it": "corpo", "pos": "noun", "en": "body" },
+  { "it": "cuore", "pos": "noun", "en": "heart" },
+  { "it": "ordine", "pos": "noun", "en": "order" },
+  { "it": "nero", "pos": "adjective", "en": "black" },
+  { "it": "atto", "pos": "noun", "en": "act" },
+  { "it": "giro", "pos": "noun", "en": "turn, stroll" },
+  { "it": "libro", "pos": "noun", "en": "book" },
+  { "it": "piede", "pos": "noun", "en": "foot" },
+  { "it": "durare", "pos": "verb", "en": "to last" },
+  { "it": "dettaglio", "pos": "noun", "en": "detail" },
+  { "it": "violenza", "pos": "noun", "en": "violence" },
+  { "it": "termine", "pos": "noun", "en": "end" },
+  { "it": "traffico", "pos": "noun", "en": "traffic" },
+  { "it": "studio", "pos": "noun", "en": "study" },
+  { "it": "bisogno", "pos": "noun", "en": "need" },
+  { "it": "accusa", "pos": "noun", "en": "accusation" },
+  { "it": "partenza", "pos": "noun", "en": "departure" },
+  { "it": "errore", "pos": "noun", "en": "mistake" },
+  { "it": "proseguire", "pos": "verb", "en": "to continue" },
+  { "it": "vivere", "pos": "verb", "en": "to live" },
+  { "it": "voce", "pos": "noun", "en": "voice" },
+  { "it": "scorso", "pos": "adjective", "en": "last" },
+  { "it": "pagina", "pos": "noun", "en": "page" },
+  { "it": "sera", "pos": "noun", "en": "evening" },
+  { "it": "guardare", "pos": "verb", "en": "to watch" },
+  { "it": "contrario", "pos": "noun", "en": "contrary" },
+  { "it": "tema", "pos": "noun", "en": "theme" },
+  { "it": "spesso", "pos": "adverb", "en": "often" },
+  { "it": "denuncia", "pos": "noun", "en": "complaint" },
+  { "it": "spazio", "pos": "noun", "en": "space" },
+  { "it": "porta", "pos": "noun", "en": "door" },
+  { "it": "impresa", "pos": "noun", "en": "enterprise, endeavour" },
+  { "it": "verità", "pos": "noun", "en": "truth" },
+  { "it": "stop", "pos": "noun", "en": "stop" },
+  { "it": "naturalmente", "pos": "adverb", "en": "naturally" },
+  { "it": "presente", "pos": "adjective", "en": "present" },
+  { "it": "livello", "pos": "noun", "en": "level" },
+  { "it": "sentenza", "pos": "noun", "en": "verdict, judgment" },
+  { "it": "colore", "pos": "noun", "en": "color" },
+  { "it": "iniziativa", "pos": "noun", "en": "initiative" },
+  { "it": "base", "pos": "noun", "en": "base, fundamentals" },
+  { "it": "civile", "pos": "adjective", "en": "civil" },
+  { "it": "dieci", "pos": "numeral", "en": "ten" },
+  { "it": "cinema", "pos": "noun", "en": "cinema" },
+  { "it": "regionale", "pos": "adjective", "en": "regional" },
+  { "it": "elezione", "pos": "noun", "en": "election" },
+  { "it": "riprendere", "pos": "verb", "en": "get back, resume" },
+  { "it": "salire", "pos": "verb", "en": "to go up" },
+  { "it": "storico", "pos": "adjective", "en": "historical" },
+  { "it": "sport", "pos": "noun", "en": "sport" },
+  { "it": "vertice", "pos": "noun", "en": "vertex, summit" },
+  { "it": "silenzio", "pos": "noun", "en": "silence" },
+  { "it": "viaggio", "pos": "noun", "en": "voyage" },
+  { "it": "ti", "pos": "pronoun", "en": "you" },
+  { "it": "aumento", "pos": "noun", "en": "increase" },
+  { "it": "campione", "pos": "noun", "en": "champion" },
+  { "it": "rischiare", "pos": "verb", "en": "to risk" },
+  { "it": "analista", "pos": "noun", "en": "analyst" },
+  { "it": "entrambi", "pos": "pronoun", "en": "both" },
+  { "it": "coppia", "pos": "noun", "en": "couple" },
+  { "it": "negativo", "pos": "adjective", "en": "negative" },
+  { "it": "aumentare", "pos": "verb", "en": "to increase" },
+  { "it": "giornalista", "pos": "noun", "en": "journalist" },
+  { "it": "inchiesta", "pos": "noun", "en": "investigation" },
+  { "it": "provare", "pos": "verb", "en": "to try" },
+  { "it": "insieme", "pos": "adverb", "en": "together" },
+  { "it": "sicuramente", "pos": "adverb", "en": "surely" },
+  { "it": "vista", "pos": "noun", "en": "view" },
+  { "it": "puntare", "pos": "verb", "en": "head towards, aim for" },
+  { "it": "denunciare", "pos": "verb", "en": "to report" },
+  { "it": "personale", "pos": "adjective", "en": "personal" },
+  { "it": "sette", "pos": "numeral", "en": "seven" },
+  { "it": "sviluppo", "pos": "noun", "en": "development" },
+  { "it": "soltanto", "pos": "adverb", "en": "only" },
+  { "it": "pace", "pos": "noun", "en": "peace" },
+  { "it": "versione", "pos": "noun", "en": "version" },
+  { "it": "foto", "pos": "noun", "en": "photo" },
+  { "it": "contare", "pos": "verb", "en": "to count" },
+  { "it": "colpa", "pos": "noun", "en": "fault" },
+  { "it": "lì", "pos": "adverb", "en": "there" },
+  { "it": "concerto", "pos": "noun", "en": "concert" },
+  { "it": "chiuso", "pos": "adjective", "en": "closed" },
+  { "it": "premio", "pos": "noun", "en": "prize" },
+  { "it": "leader", "pos": "noun", "en": "leader" },
+  { "it": "ottimo", "pos": "adjective", "en": "very good, great" },
+  { "it": "totale", "pos": "adjective", "en": "total" },
+  { "it": "me", "pos": "pronoun", "en": "me" },
+  { "it": "rispetto", "pos": "noun", "en": "respect" },
+  { "it": "riforma", "pos": "noun", "en": "reform" },
+  { "it": "tensione", "pos": "noun", "en": "tension" },
+  { "it": "purtroppo", "pos": "adverb", "en": "unfortunately" },
+  { "it": "gratuito", "pos": "adjective", "en": "free" },
+  { "it": "capire", "pos": "verb", "en": "to understand" },
+  { "it": "breve", "pos": "adjective", "en": "short" },
+  { "it": "acqua", "pos": "noun", "en": "water" },
+  { "it": "funzionare", "pos": "verb", "en": "to work" },
+  { "it": "rigore", "pos": "noun", "en": "rigor, strictness" },
+  { "it": "tuttavia", "pos": "conjunction", "en": "but, however" },
+  { "it": "cultura", "pos": "noun", "en": "culture" },
+  { "it": "derby", "pos": "noun", "en": "derby" },
+  { "it": "occasione", "pos": "noun", "en": "occasion" },
+  { "it": "video", "pos": "noun", "en": "video" },
+  { "it": "attention", "pos": "noun", "en": "attention" },
+  { "it": "record", "pos": "noun", "en": "record" },
+  { "it": "spesa", "pos": "noun", "en": "expense" },
+  { "it": "capo", "pos": "noun", "en": "head" },
+  { "it": "protagonista", "pos": "noun", "en": "main character" },
+  { "it": "giallo", "pos": "adjective", "en": "yellow" },
+  { "it": "battaglia", "pos": "noun", "en": "battle" },
+  { "it": "lista", "pos": "noun", "en": "list" },
+  { "it": "apparire", "pos": "verb", "en": "to appear" },
+  { "it": "testo", "pos": "noun", "en": "text" },
+  { "it": "segnale", "pos": "noun", "en": "signal" },
+  { "it": "leggere", "pos": "verb", "en": "to read" },
+  { "it": "doppio", "pos": "adjective", "en": "double" },
+  { "it": "quotidiano", "pos": "adjective", "en": "daily" },
+  { "it": "giudice", "pos": "noun", "en": "judge" },
+  { "it": "durante", "pos": "preposition", "en": "during" },
+  { "it": "territorio", "pos": "noun", "en": "territory" },
+  { "it": "passato", "pos": "adjective", "en": "past" },
+  { "it": "tedesco", "pos": "adjective", "en": "German" },
+  { "it": "pagare", "pos": "verb", "en": "to pay" },
+  { "it": "vecchio", "pos": "adjective", "en": "old" },
+  { "it": "direttore", "pos": "noun", "en": "director" },
+  { "it": "teatro", "pos": "noun", "en": "theater" },
+  { "it": "agente", "pos": "noun", "en": "agent" },
+  { "it": "differenza", "pos": "noun", "en": "difference" },
+  { "it": "internazionale", "pos": "adjective", "en": "international" },
+  { "it": "francese", "pos": "adjective", "en": "French" },
+  { "it": "speranza", "pos": "noun", "en": "hope" },
+  { "it": "tuo", "pos": "determiner", "en": "your" },
+  { "it": "messaggio", "pos": "noun", "en": "message" },
+  { "it": "acquisto", "pos": "noun", "en": "purchase" },
+  { "it": "studente", "pos": "noun", "en": "student" },
+  { "it": "sciopero", "pos": "noun", "en": "strike" },
+  { "it": "padre", "pos": "noun", "en": "father" },
+  { "it": "portavoce", "pos": "noun", "en": "spokeperson" },
+  { "it": "premier", "pos": "noun", "en": "premier" },
+  { "it": "terra", "pos": "noun", "en": "soil, Earth" },
+  { "it": "completo", "pos": "adjective", "en": "full" },
+  { "it": "nemmeno", "pos": "adverb", "en": "not even" },
+  { "it": "appello", "pos": "noun", "en": "appeal" },
+  { "it": "disposizione", "pos": "noun", "en": "disposal" },
+  { "it": "lira", "pos": "noun", "en": "lira" },
+  { "it": "allenamento", "pos": "noun", "en": "training" },
+  { "it": "rivelare", "pos": "verb", "en": "to reveal" },
+  { "it": "provvedimento", "pos": "noun", "en": "measure" },
+  { "it": "qualità", "pos": "noun", "en": "quality" },
+  { "it": "sconfitta", "pos": "noun", "en": "defeat" },
+  { "it": "magari", "pos": "adverb", "en": "maybe, I wish!" },
+  { "it": "carta", "pos": "noun", "en": "paper" },
+  { "it": "disponibile", "pos": "adjective", "en": "available" },
+  { "it": "tribunale", "pos": "noun", "en": "court" },
+  { "it": "responsabile", "pos": "noun", "en": "person in charge" },
+  { "it": "succedere", "pos": "verb", "en": "to happen, to succeed" },
+  { "it": "seguito", "pos": "noun", "en": "sequel, continuation" },
+  { "it": "pericolo", "pos": "noun", "en": "danger" },
+  { "it": "club", "pos": "noun", "en": "club" },
+  { "it": "azienda", "pos": "noun", "en": "company" },
+  { "it": "media", "pos": "adjective", "en": "average" },
+  { "it": "emergenza", "pos": "noun", "en": "emergency" },
+  { "it": "spiegare", "pos": "verb", "en": "to explain" },
+  { "it": "capitale", "pos": "noun", "en": "capital" },
+  { "it": "luogo", "pos": "noun", "en": "place" },
+  { "it": "sociale", "pos": "adjective", "en": "social" },
+  { "it": "tipo", "pos": "noun", "en": "character, type, dude" },
+  { "it": "candidato", "pos": "noun", "en": "candidate" },
+  { "it": "numeroso", "pos": "adjective", "en": "numerous" },
+  { "it": "ricorso", "pos": "noun", "en": "appeal" },
+  { "it": "otto", "pos": "numeral", "en": "eight" },
+  { "it": "cifra", "pos": "noun", "en": "figure" },
+  { "it": "stadio", "pos": "noun", "en": "stadium" },
+  { "it": "campagna", "pos": "noun", "en": "countryside" },
+  { "it": "estero", "pos": "noun", "en": "abroad" },
+  { "it": "addio", "pos": "noun", "en": "goodbye" },
+  { "it": "risultare", "pos": "verb", "en": "result in, turn out to be" },
+  { "it": "dichiarare", "pos": "verb", "en": "to declare" },
+  { "it": "tenere", "pos": "verb", "en": "to hold" },
+  { "it": "le", "pos": "pronoun", "en": "her, them" },
+  { "it": "battere", "pos": "verb", "en": "to beat" },
+  { "it": "parere", "pos": "verb", "en": "seem, appear" },
+  { "it": "valere", "pos": "verb", "en": "to be worth" },
+  { "it": "modello", "pos": "noun", "en": "model" },
+  { "it": "luce", "pos": "noun", "en": "light" },
+  { "it": "toccare", "pos": "verb", "en": "to touch" },
+  { "it": "struttura", "pos": "noun", "en": "structure" },
+  { "it": "merito", "pos": "noun", "en": "merit" },
+  { "it": "sportivo", "pos": "adjective", "en": "sports" },
+  { "it": "vantaggio", "pos": "noun", "en": "advantage, benefit" },
+  { "it": "pubblicare", "pos": "verb", "en": "to publish" },
+  { "it": "tragedia", "pos": "noun", "en": "tragedy" },
+  { "it": "evento", "pos": "noun", "en": "event" },
+  { "it": "visita", "pos": "noun", "en": "visit" },
+  { "it": "dichiarazione", "pos": "noun", "en": "declaration" },
+  { "it": "bianco", "pos": "adjective", "en": "white" },
+  { "it": "forma", "pos": "noun", "en": "form" },
+  { "it": "scendere", "pos": "verb", "en": "to descend, to go down" },
+  { "it": "recuperare", "pos": "verb", "en": "to retrieve, to recover" },
+  { "it": "sede", "pos": "noun", "en": "branch" },
+  { "it": "comunicato", "pos": "noun", "en": "public notice" },
+  { "it": "misura", "pos": "noun", "en": "measure" },
+  { "it": "effetto", "pos": "noun", "en": "effect" },
+  { "it": "ragazza", "pos": "noun", "en": "girl" },
+  { "it": "ipotesi", "pos": "noun", "en": "hypothesis" },
+  { "it": "difficoltà", "pos": "noun", "en": "difficulty" },
+  { "it": "impegno", "pos": "noun", "en": "commitment" },
+  { "it": "mondiale", "pos": "adjective", "en": "world" },
+  { "it": "lontano", "pos": "adjective", "en": "distant" },
+  { "it": "inutile", "pos": "adjective", "en": "useless" },
+  { "it": "segretario", "pos": "noun", "en": "secretary" },
+  { "it": "vigile", "pos": "noun", "en": "traffic warden" },
+  { "it": "limite", "pos": "noun", "en": "limit" },
+  { "it": "opposizione", "pos": "noun", "en": "opposition" },
+  { "it": "pesante", "pos": "adjective", "en": "heavy" },
+  { "it": "attualmente", "pos": "adverb", "en": "currently" },
+  { "it": "pista", "pos": "noun", "en": "track" },
+  { "it": "ricordare", "pos": "verb", "en": "to remember" },
+  { "it": "mostra", "pos": "noun", "en": "show" },
+  { "it": "genitore", "pos": "noun", "en": "parent" },
+  { "it": "svolgere", "pos": "verb", "en": "carry out" },
+  { "it": "eppure", "pos": "conjunction", "en": "and yet, but yet" },
+  { "it": "stavolta", "pos": "adverb", "en": "this time" },
+  { "it": "presenza", "pos": "noun", "en": "presence" },
+  { "it": "militare", "pos": "adjective", "en": "military" },
+  { "it": "responsabilità", "pos": "noun", "en": "responsibility" },
+  { "it": "turno", "pos": "noun", "en": "shift" },
+  { "it": "mare", "pos": "noun", "en": "sea" },
+  { "it": "solidarietà", "pos": "noun", "en": "solidarity" },
+  { "it": "completamente", "pos": "adverb", "en": "completely" },
+  { "it": "periodo", "pos": "noun", "en": "period" },
+  { "it": "fenomeno", "pos": "noun", "en": "phenomenon" },
+  { "it": "durata", "pos": "noun", "en": "duration" },
+  { "it": "fondamentale", "pos": "adjective", "en": "basic" },
+  { "it": "tranquillo", "pos": "adjective", "en": "calm" },
+  { "it": "solito", "pos": "adjective", "en": "usual" },
+  { "it": "serio", "pos": "adjective", "en": "serious" },
+  { "it": "raggiungere", "pos": "verb", "en": "to reach" },
+  { "it": "neanche", "pos": "adverb", "en": "neither" },
+  { "it": "partecipazione", "pos": "noun", "en": "participation" },
+  { "it": "risalire", "pos": "verb", "en": "date back to, go back up" },
+  { "it": "assolutamente", "pos": "adverb", "en": "absolutely" },
+  { "it": "aiuto", "pos": "noun", "en": "help" },
+  { "it": "esperienza", "pos": "noun", "en": "experience" },
+  { "it": "vario", "pos": "adjective", "en": "varied" },
+  { "it": "occorrere", "pos": "verb", "en": "to be required" },
+  { "it": "trattativa", "pos": "noun", "en": "negotiation" },
+  { "it": "finora", "pos": "adverb", "en": "till now" },
+  { "it": "fissare", "pos": "verb", "en": "set, fixate on, secure" },
+  { "it": "opera", "pos": "noun", "en": "endeavour, opera" },
+  { "it": "mattina", "pos": "noun", "en": "morning" },
+  { "it": "debole", "pos": "adjective", "en": "weak" },
+  { "it": "concludere", "pos": "verb", "en": "to conclude" },
+  { "it": "sbagliare", "pos": "verb", "en": "to make a mistake" },
+  { "it": "area", "pos": "noun", "en": "area" },
+  { "it": "terminare", "pos": "verb", "en": "to end" },
+  { "it": "veramente", "pos": "adverb", "en": "truly" },
+  { "it": "interessante", "pos": "adjective", "en": "interesting" },
+  { "it": "ce", "pos": "pronoun", "en": "us, to us" },
+  { "it": "perfetto", "pos": "adjective", "en": "perfect" },
+  { "it": "lotta", "pos": "noun", "en": "struggle" },
+  { "it": "finanziario", "pos": "adjective", "en": "financial" },
+  { "it": "dietro", "pos": "preposition", "en": "behind" },
+  { "it": "borsa", "pos": "noun", "en": "bag" },
+  { "it": "compagnia", "pos": "noun", "en": "company" },
+  { "it": "documento", "pos": "noun", "en": "document" },
+  { "it": "giunta", "pos": "noun", "en": "council" },
+  { "it": "centrale", "pos": "adjective", "en": "central" },
+  { "it": "aria", "pos": "noun", "en": "air" },
+  { "it": "precedente", "pos": "adjective", "en": "previous" },
+  { "it": "pioggia", "pos": "noun", "en": "rain" },
+  { "it": "affidare", "pos": "verb", "en": "to entrust" },
+  { "it": "critica", "pos": "noun", "en": "criticism" },
+  { "it": "straordinario", "pos": "adjective", "en": "extraordinary, overtime" },
+  { "it": "correre", "pos": "verb", "en": "to run" },
+  { "it": "passione", "pos": "noun", "en": "passion" },
+  { "it": "privato", "pos": "adjective", "en": "private" },
+  { "it": "bloccare", "pos": "verb", "en": "to block" },
+  { "it": "faccia", "pos": "noun", "en": "face" },
+  { "it": "segnare", "pos": "verb", "en": "to mark" },
+  { "it": "accettare", "pos": "verb", "en": "to accept" },
+  { "it": "esperto", "pos": "noun", "en": "expert" },
+  { "it": "fermo", "pos": "adjective", "en": "fixed" },
+  { "it": "appunto", "pos": "adverb", "en": "precisely" },
+  { "it": "colpire", "pos": "verb", "en": "to hit" },
+  { "it": "avvio", "pos": "noun", "en": "start" },
+  { "it": "segreto", "pos": "noun", "en": "secret" },
+  { "it": "ufficio", "pos": "noun", "en": "office" },
+  { "it": "usare", "pos": "verb", "en": "to use" },
+  { "it": "scoprire", "pos": "verb", "en": "discover" },
+  { "it": "macchina", "pos": "noun", "en": "machine" },
+  { "it": "destra", "pos": "noun", "en": "right" },
+  { "it": "decisivo", "pos": "adjective", "en": "decisive" },
+  { "it": "taglio", "pos": "noun", "en": "cut" },
+  { "it": "giustizia", "pos": "noun", "en": "justice" },
+  { "it": "immigrato", "pos": "noun", "en": "immigrant" },
+  { "it": "avversario", "pos": "noun", "en": "opponent" },
+  { "it": "previsione", "pos": "noun", "en": "forecast" },
+  { "it": "rappresentare", "pos": "verb", "en": "to represent" },
+  { "it": "dibattito", "pos": "noun", "en": "debate" },
+  { "it": "cedere", "pos": "verb", "en": "to surrender" },
+  { "it": "libertà", "pos": "noun", "en": "freedom" },
+  { "it": "ingresso", "pos": "noun", "en": "entrance" },
+  { "it": "produzione", "pos": "noun", "en": "production" },
+  { "it": "praticamente", "pos": "adverb", "en": "practically" },
+  { "it": "clima", "pos": "noun", "en": "climate" },
+  { "it": "sicuro", "pos": "adjective", "en": "safe" },
+  { "it": "migliorare", "pos": "verb", "en": "to improve" },
+  { "it": "sud", "pos": "noun", "en": "south" },
+  { "it": "metà", "pos": "noun", "en": "half" },
+  { "it": "difendere", "pos": "verb", "en": "to defend, to stick up for" },
+  { "it": "caldo", "pos": "adjective", "en": "hot" },
+  { "it": "cura", "pos": "noun", "en": "cure" },
+  { "it": "lanciare", "pos": "verb", "en": "to launch" },
+  { "it": "vostro", "pos": "determiner", "en": "your" },
+  { "it": "guadagnare", "pos": "verb", "en": "to earn" },
+  { "it": "falso", "pos": "adjective", "en": "false" },
+  { "it": "prodotto", "pos": "noun", "en": "product" },
+  { "it": "manovra", "pos": "noun", "en": "maneuvre, ploy" },
+  { "it": "speciale", "pos": "adjective", "en": "special" },
+  { "it": "offerta", "pos": "noun", "en": "offer" },
+  { "it": "giornale", "pos": "noun", "en": "newspaper" },
+  { "it": "cambiamento", "pos": "noun", "en": "a change" },
+  { "it": "rivoluzione", "pos": "noun", "en": "revolution" },
+  { "it": "parlamento", "pos": "noun", "en": "parliament" },
+  { "it": "caccia", "pos": "noun", "en": "hunting" },
+  { "it": "attività", "pos": "noun", "en": "activity" },
+  { "it": "replica", "pos": "noun", "en": "reply" },
+  { "it": "discussione", "pos": "noun", "en": "discussion" },
+  { "it": "emozione", "pos": "noun", "en": "emotion" },
+  { "it": "superare", "pos": "verb", "en": "to exceed" },
+  { "it": "soccorso", "pos": "noun", "en": "rescue" },
+  { "it": "necessario", "pos": "adjective", "en": "necessary" },
+  { "it": "svolta", "pos": "noun", "en": "turn, turning point" },
+  { "it": "repubblica", "pos": "noun", "en": "republic" },
+  { "it": "lavoratore", "pos": "noun", "en": "worker" },
+  { "it": "pericoloso", "pos": "adjective", "en": "dangerous" },
+  { "it": "probabilmente", "pos": "adverb", "en": "probably" },
+  { "it": "pareggio", "pos": "noun", "en": "tie" },
+  { "it": "impossibile", "pos": "adjective", "en": "impossible" },
+  { "it": "autorità", "pos": "noun", "en": "authority" },
+  { "it": "sostenere", "pos": "verb", "en": "support, maintain" },
+  { "it": "esterno", "pos": "adjective", "en": "external" },
+  { "it": "realizzare", "pos": "verb", "en": "to achieve" },
+  { "it": "data", "pos": "noun", "en": "date" },
+  { "it": "piuttosto", "pos": "adverb", "en": "rather" },
+  { "it": "televisione", "pos": "noun", "en": "television" },
+  { "it": "biglietto", "pos": "noun", "en": "ticket" },
+  { "it": "spagnolo", "pos": "adjective", "en": "Spanish" },
+  { "it": "ricevere", "pos": "verb", "en": "to receive" },
+  { "it": "capoluogo", "pos": "noun", "en": "capital" },
+  { "it": "ricordo", "pos": "noun", "en": "memory" },
+  { "it": "soddisfazione", "pos": "noun", "en": "satisfaction" },
+  { "it": "apertura", "pos": "noun", "en": "opening" },
+  { "it": "appena", "pos": "adverb", "en": "just, barely" },
+  { "it": "movimento", "pos": "noun", "en": "movement" },
+  { "it": "esame", "pos": "noun", "en": "examination" },
+  { "it": "riunione", "pos": "noun", "en": "meeting" },
+  { "it": "utile", "pos": "adjective", "en": "useful" },
+  { "it": "seduta", "pos": "noun", "en": "sitting" },
+  { "it": "accusare", "pos": "verb", "en": "to accuse" },
+  { "it": "altrimenti", "pos": "adverb", "en": "otherwise" },
+  { "it": "fuga", "pos": "noun", "en": "escape" },
+  { "it": "rifiuto", "pos": "noun", "en": "rejection" },
+  { "it": "fiamma", "pos": "noun", "en": "flame" },
+  { "it": "velocità", "pos": "noun", "en": "speed" },
+  { "it": "salute", "pos": "noun", "en": "health" },
+  { "it": "percorso", "pos": "noun", "en": "path" },
+  { "it": "match", "pos": "noun", "en": "match" },
+  { "it": "madre", "pos": "noun", "en": "mother" },
+  { "it": "volo", "pos": "noun", "en": "flight" },
+  { "it": "disagio", "pos": "noun", "en": "discomfort" },
+  { "it": "treno", "pos": "noun", "en": "train" },
+  { "it": "ritardo", "pos": "noun", "en": "delay" },
+  { "it": "raccontare", "pos": "verb", "en": "to tell" },
+  { "it": "fortuna", "pos": "noun", "en": "luck" },
+  { "it": "inglese", "pos": "adjective", "en": "English" },
+  { "it": "conseguenza", "pos": "noun", "en": "consequence" },
+  { "it": "ambiente", "pos": "noun", "en": "environment" },
+  { "it": "voi", "pos": "pronoun", "en": "you" },
+  { "it": "terremoto", "pos": "noun", "en": "earthquake" },
+  { "it": "lettera", "pos": "noun", "en": "letter" },
+  { "it": "porre", "pos": "verb", "en": "put, set, pay" },
+  { "it": "difensore", "pos": "noun", "en": "defender" },
+  { "it": "strategia", "pos": "noun", "en": "strategy" },
+  { "it": "sangue", "pos": "noun", "en": "blood" },
+  { "it": "carriera", "pos": "noun", "en": "career" },
+  { "it": "ritiro", "pos": "noun", "en": "withdrawal" },
+  { "it": "grosso", "pos": "adjective", "en": "big" },
+  { "it": "costare", "pos": "verb", "en": "to cost" },
+  { "it": "umano", "pos": "adjective", "en": "human" },
+  { "it": "conferma", "pos": "noun", "en": "confirmation" },
+  { "it": "conclusione", "pos": "noun", "en": "conclusion" },
+  { "it": "votare", "pos": "verb", "en": "to vote" },
+  { "it": "firma", "pos": "noun", "en": "signature" },
+  { "it": "sala", "pos": "noun", "en": "room" },
+  { "it": "finalmente", "pos": "adverb", "en": "at last" },
+  { "it": "creare", "pos": "verb", "en": "to create" },
+  { "it": "trasporto", "pos": "noun", "en": "transport" },
+  { "it": "considerare", "pos": "verb", "en": "to consider" },
+  { "it": "possibilità", "pos": "noun", "en": "possibility" },
+  { "it": "salvare", "pos": "verb", "en": "to save" },
+  { "it": "decisamente", "pos": "adverb", "en": "decidedly" },
+  { "it": "dimenticare", "pos": "verb", "en": "to forget" },
+  { "it": "vacanza", "pos": "noun", "en": "vacation" },
+  { "it": "centrosinistra", "pos": "noun", "en": "center left" },
+  { "it": "ottenere", "pos": "verb", "en": "to obtain" },
+  { "it": "partecipare", "pos": "verb", "en": "to participate in" },
+  { "it": "assoluto", "pos": "adjective", "en": "absolute" },
+  { "it": "investimento", "pos": "noun", "en": "investment" },
+  { "it": "vivo", "pos": "adjective", "en": "live" },
+  { "it": "direzione", "pos": "noun", "en": "direction" },
+  { "it": "arte", "pos": "noun", "en": "art" },
+  { "it": "tale", "pos": "adjective", "en": "such" },
+  { "it": "oro", "pos": "noun", "en": "gold" },
+  { "it": "camera", "pos": "noun", "en": "room" },
+  { "it": "relazione", "pos": "noun", "en": "relationship, link" },
+  { "it": "abbastanza", "pos": "adverb", "en": "enough" },
+  { "it": "zero", "pos": "numeral", "en": "zero" },
+  { "it": "stile", "pos": "noun", "en": "style" },
+  { "it": "preoccupazione", "pos": "noun", "en": "worry" },
+  { "it": "personaggio", "pos": "noun", "en": "character" },
+  { "it": "bravo", "pos": "adjective", "en": "good at something" },
+  { "it": "incredibile", "pos": "adjective", "en": "incredible" },
+  { "it": "quota", "pos": "noun", "en": "amount" },
+  { "it": "definitivo", "pos": "adjective", "en": "final, definitive" },
+  { "it": "basso", "pos": "adjective", "en": "low" },
+  { "it": "categoria", "pos": "noun", "en": "category" },
+  { "it": "dolore", "pos": "noun", "en": "ache" },
+  { "it": "capitolo", "pos": "noun", "en": "chapter" },
+  { "it": "popolo", "pos": "noun", "en": "people" },
+  { "it": "effettuare", "pos": "verb", "en": "to make" },
+  { "it": "immediato", "pos": "adjective", "en": "immediate" },
+  { "it": "ulteriore", "pos": "adjective", "en": "further" },
+  { "it": "lezione", "pos": "noun", "en": "lesson" },
+  { "it": "furto", "pos": "noun", "en": "theft" },
+  { "it": "meritare", "pos": "verb", "en": "to deserve" },
+  { "it": "brutto", "pos": "adjective", "en": "ugly" },
+  { "it": "preparare", "pos": "verb", "en": "to prepare" },
+  { "it": "dipendere", "pos": "verb", "en": "to depend" },
+  { "it": "minimo", "pos": "adjective", "en": "least" },
+  { "it": "firmare", "pos": "verb", "en": "to sign" },
+  { "it": "strano", "pos": "adjective", "en": "strange" },
+  { "it": "interesse", "pos": "noun", "en": "interest" },
+  { "it": "peggio", "pos": "adverb", "en": "the worst part" },
+  { "it": "nessun", "pos": "determiner", "en": "no, none" },
+  { "it": "neve", "pos": "noun", "en": "snow" },
+  { "it": "qualcuno", "pos": "pronoun", "en": "someone" },
+  { "it": "netto", "pos": "adjective", "en": "net" },
+  { "it": "felice", "pos": "adjective", "en": "happy" },
+  { "it": "miracolo", "pos": "noun", "en": "miracle" },
+  { "it": "democrazia", "pos": "noun", "en": "democracy" },
+  { "it": "ribasso", "pos": "noun", "en": "depreciation" },
+  { "it": "progresso", "pos": "noun", "en": "progress" },
+  { "it": "turismo", "pos": "noun", "en": "tourism" },
+  { "it": "rientrare", "pos": "verb", "en": "return, go/come back" },
+  { "it": "magistrato", "pos": "noun", "en": "magistrate" },
+  { "it": "contento", "pos": "adjective", "en": "pleased" },
+  { "it": "chilometro", "pos": "noun", "en": "kilometer" },
+  { "it": "guida", "pos": "noun", "en": "guide" },
+  { "it": "terreno", "pos": "noun", "en": "ground" },
+  { "it": "sereno", "pos": "adjective", "en": "serene" },
+  { "it": "reale", "pos": "adjective", "en": "real" },
+  { "it": "agenzia", "pos": "noun", "en": "agency" },
+  { "it": "contenuto", "pos": "noun", "en": "content" },
+  { "it": "guardia", "pos": "noun", "en": "guard" },
+  { "it": "passaggio", "pos": "noun", "en": "passage" },
+  { "it": "familiare", "pos": "noun", "en": "relative" },
+  { "it": "complesso", "pos": "adjective", "en": "complex" },
+  { "it": "memoria", "pos": "noun", "en": "memory" },
+  { "it": "offrire", "pos": "verb", "en": "to offer" },
+  { "it": "corte", "pos": "noun", "en": "court" },
+  { "it": "attaccante", "pos": "noun", "en": "striker" },
+  { "it": "prestazione", "pos": "noun", "en": "performance" },
+  { "it": "traccia", "pos": "noun", "en": "trace" },
+  { "it": "ospite", "pos": "noun", "en": "guest" },
+  { "it": "freddo", "pos": "adjective", "en": "cold" },
+  { "it": "dimissione", "pos": "noun", "en": "discharge" },
+  { "it": "moglie", "pos": "noun", "en": "wife" },
+  { "it": "affare", "pos": "noun", "en": "business, matter" },
+  { "it": "quadro", "pos": "noun", "en": "painting, picture" },
+  { "it": "interessare", "pos": "verb", "en": "to interest" },
+  { "it": "dialogo", "pos": "noun", "en": "dialogue" },
+  { "it": "gli", "pos": "pronoun", "en": "him, them" },
+  { "it": "approvare", "pos": "verb", "en": "to approve" },
+  { "it": "articolo", "pos": "noun", "en": "article" },
+  { "it": "ritrovare", "pos": "verb", "en": "to find" },
+  { "it": "estate", "pos": "noun", "en": "summer" },
+  { "it": "stazione", "pos": "noun", "en": "station" },
+  { "it": "attore", "pos": "noun", "en": "actor" },
+  { "it": "promozione", "pos": "noun", "en": "promotion" },
+  { "it": "palla", "pos": "noun", "en": "ball" },
+  { "it": "cliente", "pos": "noun", "en": "customer" },
+  { "it": "fratello", "pos": "noun", "en": "brother" },
+  { "it": "normale", "pos": "adjective", "en": "normal" },
+  { "it": "test", "pos": "noun", "en": "test" },
+  { "it": "sanità", "pos": "noun", "en": "healthcare" },
+  { "it": "parco", "pos": "noun", "en": "park" },
+  { "it": "popolazione", "pos": "noun", "en": "population" },
+  { "it": "dividere", "pos": "verb", "en": "to divide" },
+  { "it": "cinese", "pos": "adjective", "en": "Chinese" },
+  { "it": "angolo", "pos": "noun", "en": "angle" },
+  { "it": "porto", "pos": "noun", "en": "port" },
+  { "it": "segnalare", "pos": "verb", "en": "signal, point out" },
+  { "it": "presentation", "pos": "noun", "en": "presentation" },
+  { "it": "straniero", "pos": "adjective", "en": "foreign" },
+  { "it": "mistero", "pos": "noun", "en": "mystery" },
+  { "it": "concorso", "pos": "noun", "en": "competitive exam, contest" },
+  { "it": "russo", "pos": "adjective", "en": "Russian" },
+  { "it": "vuoto", "pos": "adjective", "en": "empty" },
+  { "it": "genere", "pos": "noun", "en": "genre, gender" },
+  { "it": "giungere", "pos": "verb", "en": "to come" },
+  { "it": "ascoltare", "pos": "verb", "en": "to listen" },
+  { "it": "nord", "pos": "noun", "en": "north" },
+  { "it": "aspetto", "pos": "noun", "en": "look" },
+  { "it": "gestione", "pos": "noun", "en": "management" },
+  { "it": "pezzo", "pos": "noun", "en": "piece" },
+  { "it": "contatto", "pos": "noun", "en": "contact" },
+  { "it": "destino", "pos": "noun", "en": "destiny" },
+  { "it": "autore", "pos": "noun", "en": "author" },
+  { "it": "incontrare", "pos": "verb", "en": "to encounter, to meet" },
+  { "it": "dedicare", "pos": "verb", "en": "to dedicate" },
+  { "it": "decreto", "pos": "noun", "en": "decree" },
+  { "it": "attuale", "pos": "adjective", "en": "current" },
+  { "it": "regia", "pos": "noun", "en": "direction" },
+  { "it": "web", "pos": "noun", "en": "web" },
+  { "it": "pensione", "pos": "noun", "en": "pension" },
+  { "it": "scudetto", "pos": "noun", "en": "championship" },
+  { "it": "associazione", "pos": "noun", "en": "association" },
+  { "it": "riferimento", "pos": "noun", "en": "reference" },
+  { "it": "stasera", "pos": "adverb", "en": "this evening" },
+  { "it": "portiere", "pos": "noun", "en": "doorman" },
+  { "it": "palazzo", "pos": "noun", "en": "building" },
+  { "it": "gesto", "pos": "noun", "en": "gesture" },
+  { "it": "successivo", "pos": "adjective", "en": "following" },
+  { "it": "escludere", "pos": "verb", "en": "to exclude" },
+  { "it": "aiutare", "pos": "verb", "en": "to help" },
+  { "it": "amministrazione", "pos": "noun", "en": "administration" },
+  { "it": "critico", "pos": "adjective", "en": "critical" },
+  { "it": "tappa", "pos": "noun", "en": "stage" },
+  { "it": "smentire", "pos": "verb", "en": "to deny" },
+  { "it": "pensiero", "pos": "noun", "en": "thought" },
+  { "it": "concreto", "pos": "adjective", "en": "concrete" },
+  { "it": "mantenere", "pos": "verb", "en": "to keep" },
+  { "it": "organizzare", "pos": "verb", "en": "to organize" },
+  { "it": "prospettiva", "pos": "noun", "en": "perspective" },
+  { "it": "ripartire", "pos": "verb", "en": "to leave again, recover" },
+  { "it": "pilota", "pos": "noun", "en": "pilot" },
+  { "it": "ammontare", "pos": "verb", "en": "amount to" },
+  { "it": "superiore", "pos": "adjective", "en": "superior" },
+  { "it": "comunicazione", "pos": "noun", "en": "communication" },
+  { "it": "sequestrare", "pos": "verb", "en": "to confiscate, to seize" },
+  { "it": "salvezza", "pos": "noun", "en": "salvation" },
+  { "it": "neppure", "pos": "adverb", "en": "either, not even" },
+  { "it": "tassa", "pos": "noun", "en": "tax" },
+  { "it": "anziano", "pos": "noun", "en": "an elderly" },
+  { "it": "scenario", "pos": "noun", "en": "scenario, scenery" },
+  { "it": "democratico", "pos": "adjective", "en": "democratic" },
+  { "it": "quartiere", "pos": "noun", "en": "district" },
+  { "it": "né", "pos": "conjunction", "en": "neither...nor" },
+  { "it": "economia", "pos": "noun", "en": "economy" },
+  { "it": "ricco", "pos": "adjective", "en": "rich" },
+  { "it": "fiscale", "pos": "adjective", "en": "financial" },
+  { "it": "vincente", "pos": "adjective", "en": "winning" },
+  { "it": "centrocampo", "pos": "noun", "en": "midfield" },
+  { "it": "risorsa", "pos": "noun", "en": "resource" },
+  { "it": "cadere", "pos": "verb", "en": "to fall" },
+  { "it": "utilizzare", "pos": "verb", "en": "to use" },
+  { "it": "compagno", "pos": "noun", "en": "companion" },
+  { "it": "provinciale", "pos": "adjective", "en": "provincial" },
+  { "it": "moda", "pos": "noun", "en": "fashion" },
+  { "it": "scambio", "pos": "noun", "en": "exchange" },
+  { "it": "verde", "pos": "adjective", "en": "green" },
+  { "it": "canzone", "pos": "noun", "en": "song" },
+  { "it": "rosa", "pos": "noun", "en": "rose" },
+  { "it": "accertamento", "pos": "noun", "en": "verification" },
+  { "it": "quinto", "pos": "adjective", "en": "fifth" },
+  { "it": "mamma", "pos": "noun", "en": "mom" },
+  { "it": "signore", "pos": "noun", "en": "mister, sir" },
+  { "it": "chiarire", "pos": "verb", "en": "to clarify" },
+  { "it": "cielo", "pos": "noun", "en": "sky" },
+  { "it": "classico", "pos": "adjective", "en": "classic" },
+  { "it": "incendio", "pos": "noun", "en": "fire" },
+  { "it": "parlamentare", "pos": "adjective", "en": "parliamentary" },
+  { "it": "diretto", "pos": "adjective", "en": "direct" },
+  { "it": "intorno", "pos": "adverb", "en": "around" },
+  { "it": "evitare", "pos": "verb", "en": "to avoid" },
+  { "it": "industriale", "pos": "adjective", "en": "industrial" },
+  { "it": "amare", "pos": "verb", "en": "to love" },
+  { "it": "definire", "pos": "verb", "en": "to define" },
+  { "it": "dentro", "pos": "adverb", "en": "inside" },
+  { "it": "consumatore", "pos": "noun", "en": "consumer" },
+  { "it": "legale", "pos": "adjective", "en": "legal, lawful" },
+  { "it": "flessione", "pos": "noun", "en": "push-up, curve" },
+  { "it": "intero", "pos": "adjective", "en": "entire" },
+  { "it": "decina", "pos": "noun", "en": "dozens" },
+  { "it": "muro", "pos": "noun", "en": "wall" },
+  { "it": "stella", "pos": "noun", "en": "a star" },
+  { "it": "vendere", "pos": "verb", "en": "to sell" },
+  { "it": "convegno", "pos": "noun", "en": "meeting" },
+  { "it": "rispettare", "pos": "verb", "en": "to respect" }
+];
+
+    // Fixed seeded shuffle
+    function seededShuffle(array, seed) {
+        let m = array.length, t, i;
+        while (m) {
+            i = Math.floor(Math.abs(Math.sin(seed++)) * m--);
+            t = array[m];
+            array[m] = array[i];
+            array[i] = t;
+        }
+        return array;
+    }
+
+    const words = seededShuffle([...rawWords], 42);
+
+    let filteredWords = [...words];
+    let currentPage = 1;
+    const itemsPerPage = 50;
+
+    const wordList = document.getElementById('word-list');
+    const searchInput = document.getElementById('search');
+    const pageInput = document.getElementById('page-input');
+    const prevBtn = document.getElementById('prev-page');
+    const nextBtn = document.getElementById('next-page');
+    const pageInfo = document.getElementById('page-info');
+    const totalPagesLabel = document.getElementById('total-pages-label');
+
+    function renderPage() {
+        const totalPages = Math.ceil(filteredWords.length / itemsPerPage) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const paginatedItems = filteredWords.slice(start, end);
+
+        wordList.innerHTML = '';
+        paginatedItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'word-card';
+            card.innerHTML = `
+                <div class="italian">${item.it}</div>
+                <div class="pos-container"><span class="pos">${item.pos || 'Word'}</span></div>
+                <div class="english" title="${item.en}">${item.en}</div>
+            `;
+            wordList.appendChild(card);
+        });
+
+        pageInfo.textContent = `${currentPage} / ${totalPages}`;
+        totalPagesLabel.textContent = `/ ${totalPages}`;
+        pageInput.value = currentPage;
+        pageInput.max = totalPages;
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        filteredWords = words.filter(item => 
+            item.it.toLowerCase().includes(term) || 
+            item.en.toLowerCase().includes(term)
+        );
+        currentPage = 1;
+        renderPage();
+    });
+
+    pageInput.addEventListener('change', (e) => {
+        let val = parseInt(e.target.value);
+        const totalPages = Math.ceil(filteredWords.length / itemsPerPage);
+        if (val < 1) val = 1;
+        if (val > totalPages) val = totalPages;
+        currentPage = val;
+        renderPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredWords.length / itemsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+
+    renderPage();
+</script>
+
+</body>
+</html>
