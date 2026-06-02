@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lettura Italiana Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-soft: #dbeafe;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --gloss-text: #e11d48;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover { color: var(--accent); }
+
+        /* List View */
+        .sentence-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .sentence-item {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sentence-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--accent-soft);
+        }
+
+        .item-category {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 8px;
+            border-radius: 6px;
+            align-self: flex-start;
+        }
+
+        .item-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .item-preview {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+
+        /* Reading View */
+        .reading-view {
+            display: none;
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reading-view.active { display: block; }
+
+        .view-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-toggle {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-toggle.inactive {
+            background: #fff;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        /* Glossed Content */
+        .glossed-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px 14px; /* Increased vertical gap for popovers */
+            margin-top: 20px;
+            margin-bottom: 50px;
+        }
+
+        .word-unit {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            cursor: help;
+        }
+
+        .token-it {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 2px 4px;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .token-gloss {
+            font-size: 0.85rem;
+            color: var(--gloss-text);
+            font-weight: 600;
+            margin-top: 4px;
+            min-height: 1.2em;
+            transition: opacity 0.2s;
+        }
+
+        /* Visibility modifier */
+        .gloss-hidden .token-gloss {
+            opacity: 0;
+        }
+
+        /* Translation Box */
+        .translation-container {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .translation-container.visible { display: block; }
+
+        .translation-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .translation-text {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        /* Popover */
+        .popover {
+            display: none;
+            position: absolute;
+            bottom: 110%; /* Move up a bit more */
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            width: 260px;
+            z-index: 9999; /* Max z-index */
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .word-unit:hover .popover {
+            display: block;
+        }
+
+        .word-unit:hover .token-it {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .popover::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -8px;
+            border-width: 8px;
+            border-style: solid;
+            border-color: var(--primary) transparent transparent transparent;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px 16px; }
+            h1 { font-size: 1.75rem; }
+            .reading-view { padding: 24px; }
+            .view-controls { flex-direction: column; align-items: flex-start; }
+            .token-it { font-size: 1.15rem; }
+            .token-gloss { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Lettura Italiana Pro</h1>
+        <a href="index.html" class="back-link">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+            Vocabolario
+        </a>
+    </header>
+
+    <div id="list-container" class="sentence-list"></div>
+
+    <!-- Sentence Data Files -->
+    <script>window.italianSentences = [];</script>
+    <script src="sentences/006_colosseo.js"></script>
+    <script src="sentences/007_dante.js"></script>
+    <script src="sentences/008_rinascimento.js"></script>
+    <script src="sentences/009_amalfi.js"></script>
+    <script src="sentences/010_espresso.js"></script>
+
+    <div id="reading-view" class="reading-view">
+        <div class="view-controls">
+            <button onclick="showList()" class="back-link" style="background:none; border:none; cursor:pointer;">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+                一覧に戻る
+            </button>
+            <div class="controls-group">
+                <button id="toggle-gloss" class="btn-toggle">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                    <span>逐次訳: ON</span>
+                </button>
+                <button id="toggle-translation" class="btn-toggle inactive">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 5h12M9 3v2m1.048 9.5A18 18 0 0113 11m1.048 2.5a18 18 0 01-2.048 2.5m3 1L11 21m5 0l-1.048-4.5M9 11c-1.333 1-4 2.5-4 2.5m4-2.5a18.666 18.666 0 01-1.048-2.5M11 21c-1.333-1-4-2.5-4-2.5m4 2.5a18.666 18.666 0 01-1.048-2.5M19 11c-1.333 1-4 2.5-4 2.5m4-2.5a18.666 18.666 0 01-1.048-2.5"/></svg>
+                    <span>全文和訳: OFF</span>
+                </button>
+            </div>
+        </div>
+        
+        <h2 id="view-title" class="item-title" style="font-size: 1.8rem; margin-bottom: 40px; padding-top: 20px;"></h2>
+        
+        <div id="view-glossed-content" class="glossed-content"></div>
+
+        <div id="translation-box" class="translation-container">
+            <div class="translation-label">Traduzione Integrale (全文和訳)</div>
+            <div id="view-jp" class="translation-text"></div>
+        </div>
+        
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            単語をホバーすると詳しい文法解説が表示されます。
+        </div>
+    </div>
+</div>
+
+<script>
+    const listContainer = document.getElementById('list-container');
+    const readingView = document.getElementById('reading-view');
+    const viewTitle = document.getElementById('view-title');
+    const viewGlossedContent = document.getElementById('view-glossed-content');
+    const viewJp = document.getElementById('view-jp');
+    const translationBox = document.getElementById('translation-box');
+    const toggleTranslationBtn = document.getElementById('toggle-translation');
+    const toggleGlossBtn = document.getElementById('toggle-gloss');
+
+    let isTranslationVisible = false;
+    let isGlossVisible = true;
+
+    function loadSentences() {
+        const sentences = window.italianSentences || [];
+        listContainer.innerHTML = '';
+        if (sentences.length === 0) {
+            listContainer.innerHTML = '<p>文章が見つかりませんでした。</p>';
+            return;
+        }
+        [...sentences].reverse().forEach(data => {
+            renderListItem(data);
+        });
+    }
+
+    function renderListItem(data) {
+        const item = document.createElement('div');
+        item.className = 'sentence-item';
+        
+        const categoryMatch = data.title.match(/\((.*?)\)/);
+        const category = categoryMatch ? categoryMatch[1] : 'Lettura';
+        const cleanTitle = data.title.replace(/\s*\(.*?\)/, '');
+
+        item.innerHTML = `
+            <span class="item-category">${category}</span>
+            <div class="item-title">${cleanTitle}</div>
+            <div class="item-preview">${data.content}</div>
+        `;
+        item.onclick = () => showReading(data);
+        listContainer.appendChild(item);
+    }
+
+    function showReading(data) {
+        listContainer.style.display = 'none';
+        readingView.classList.add('active');
+        
+        viewTitle.textContent = data.title.replace(/\s*\(.*?\)/, '');
+        viewJp.textContent = data.translation;
+        
+        // Reset translation toggle
+        isTranslationVisible = false;
+        translationBox.classList.remove('visible');
+        updateBtnState(toggleTranslationBtn, false, '全文和訳');
+
+        // Reset gloss toggle (Default ON)
+        isGlossVisible = true;
+        viewGlossedContent.classList.remove('gloss-hidden');
+        updateBtnState(toggleGlossBtn, true, '逐次訳');
+
+        viewGlossedContent.innerHTML = '';
+        data.analysis.forEach(item => {
+            const unit = document.createElement('div');
+            unit.className = 'word-unit';
+            
+            const token = document.createElement('div');
+            token.className = 'token-it';
+            token.textContent = item.token;
+            
+            const gloss = document.createElement('div');
+            gloss.className = 'token-gloss';
+            gloss.textContent = item.meaning || '';
+            
+            unit.appendChild(token);
+            unit.appendChild(gloss);
+            
+            if (item.explanation && item.explanation.trim() !== "") {
+                const popover = document.createElement('div');
+                popover.className = 'popover';
+                popover.textContent = item.explanation;
+                unit.appendChild(popover);
+            }
+            
+            viewGlossedContent.appendChild(unit);
+        });
+        window.scrollTo({ top: 0 });
+    }
+
+    function showList() {
+        readingView.classList.remove('active');
+        listContainer.style.display = 'grid';
+    }
+
+    function updateBtnState(btn, isActive, label) {
+        if (isActive) {
+            btn.classList.remove('inactive');
+            btn.querySelector('span').textContent = `${label}: ON`;
+        } else {
+            btn.classList.add('inactive');
+            btn.querySelector('span').textContent = `${label}: OFF`;
+        }
+    }
+
+    toggleTranslationBtn.onclick = () => {
+        isTranslationVisible = !isTranslationVisible;
+        translationBox.classList.toggle('visible', isTranslationVisible);
+        updateBtnState(toggleTranslationBtn, isTranslationVisible, '全文和訳');
+    };
+
+    toggleGlossBtn.onclick = () => {
+        isGlossVisible = !isGlossVisible;
+        viewGlossedContent.classList.toggle('gloss-hidden', !isGlossVisible);
+        updateBtnState(toggleGlossBtn, isGlossVisible, '逐次訳');
+    };
+
+    window.addEventListener('load', loadSentences);
+</script>
+
+</body>
+</html>
